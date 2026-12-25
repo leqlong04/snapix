@@ -4,6 +4,12 @@
 
 ![Snapix: làm mờ, đánh số, mũi tên và ghi chữ ngay trên màn hình](docs/demo.png)
 
+## Tải về
+
+[**Tải snapix.exe**](https://github.com/leqlong04/snapix/releases/latest/download/snapix.exe) rồi mở lên là dùng được (Windows 64-bit).
+
+File chưa có chữ ký số nên Windows có thể hiện cảnh báo SmartScreen ở lần mở đầu.
+
 ## Tính năng
 
 - Chọn vùng bằng cách kéo chuột, hoặc bấm một cái để lấy cả cửa sổ

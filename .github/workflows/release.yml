@@ -1,0 +1,33 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    env:
+      RUSTUP_TOOLCHAIN: stable-x86_64-pc-windows-gnu
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Rust
+        run: rustup toolchain install stable-x86_64-pc-windows-gnu --profile minimal --no-self-update
+      - name: Test
+        run: cargo test --locked
+      - name: Build
+        run: cargo build --release --locked
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Copy-Item target/release/snapix.exe .
+          $hash = (Get-FileHash snapix.exe -Algorithm SHA256).Hash.ToLower()
+          "$hash  snapix.exe" | Out-File snapix.exe.sha256 -Encoding ascii
+          gh release create $env:GITHUB_REF_NAME snapix.exe snapix.exe.sha256 --verify-tag --title "Snapix $env:GITHUB_REF_NAME" --generate-notes
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
