@@ -741,6 +741,63 @@ mod tests {
         assert_ne!(at(721, 235), 0x303030);
     }
 
+    /// Dựng ảnh minh họa cho README (dữ liệu giả): target/shots/demo.png
+    #[test]
+    fn demo_image() {
+        gdiplus_init();
+        let (w, h) = (1280, 720);
+        let mut c = Canvas::new(w, h).unwrap();
+        c.pixels().fill(0xEEF1F5);
+        {
+            let g = G::new(&c);
+            let (f, b, big) = (Font::new("Segoe UI", 15.0, false), Font::new("Segoe UI", 15.0, true), Font::new("Segoe UI", 24.0, true));
+            let t = |s: &str, x: i32, y: i32, f: &Font, c: u32| g.text(c, f, &s.encode_utf16().collect::<Vec<_>>(), x as f32, y as f32);
+            g.fill(0xFF263238, &rc(0, 0, w, 52));
+            t("Thư viện mẫu", 24, 14, &b, 0xFFFFFFFF);
+            g.fill(0xFFFFFFFF, &rc(0, 52, 190, h));
+            for (i, s) in ["Tổng quan", "Mượn sách", "Bạn đọc", "Báo cáo"].iter().enumerate() {
+                t(s, 24, 80 + i as i32 * 44, if i == 1 { &b } else { &f }, if i == 1 { 0xFF1565C0 } else { 0xFF455A64 });
+            }
+            t("Phiếu mượn hôm nay", 220, 76, &big, 0xFF263238);
+            g.fill(0xFFFFFFFF, &rc(220, 130, 1250, 560));
+            let cols = [250, 390, 600, 790, 1010];
+            for (s, x) in ["Mã phiếu", "Bạn đọc", "Điện thoại", "Hạn trả", "Trạng thái"].iter().zip(cols) {
+                t(s, x, 148, &b, 0xFF78909C);
+            }
+            for i in 0..7 {
+                let y = 200 + i * 50;
+                g.fill(0xFFE3E7EB, &rc(240, y - 12, 1230, y - 11));
+                t(&format!("PM-{:03}", i + 1), cols[0], y, &b, 0xFF263238);
+                t(&format!("Bạn đọc {}", i + 1), cols[1], y, &f, 0xFF263238);
+                t(&format!("0900 000 {:03}", i + 1), cols[2], y, &f, 0xFF263238);
+                t(&format!("{:02}/01/2027", i + 3), cols[3], y, &f, 0xFF263238);
+                let (s, k) = if i == 2 { ("Quá hạn", 0xFFC62828) } else { ("Đang mượn", 0xFF2E7D32) };
+                t(s, cols[4], y, &b, k);
+            }
+        }
+        let mut e = Editor::new(c, 1.0, vec![rc(0, 0, w, h)], vec![]).unwrap();
+        drag(&mut e, (230, 136), (1240, 550));
+        tool(&mut e, 9);
+        drag(&mut e, (592, 194), (712, 530));
+        tool(&mut e, 4);
+        drag(&mut e, (1000, 292), (1090, 330));
+        tool(&mut e, 3);
+        drag(&mut e, (1120, 400), (1082, 338));
+        tool(&mut e, 8);
+        drag(&mut e, (1000, 290), (1000, 290));
+        drag(&mut e, (774, 312), (774, 312));
+        tool(&mut e, 6);
+        drag(&mut e, (796, 312), (872, 312));
+        tool(&mut e, 7);
+        e.down(1090, 422);
+        e.up();
+        typed(&mut e, "Cần nhắc trả");
+        e.key(0x0D, false, false);
+        e.moved(e.button(&e.bar().unwrap(), B_COPY).left + 4, e.bar().unwrap().top + 4, false);
+        assert_eq!(e.shapes.len(), 7);
+        dump(&mut e, "demo");
+    }
+
     #[test]
     fn undo_redo_and_numbering() {
         let mut e = editor(1200, 700);
